@@ -1,0 +1,21 @@
+# go2_nav_mlp.py 运行所需的最小依赖
+
+# 必需依赖
+torch>=1.8.0
+numpy>=1.16.4
+
+# ROS依赖 (需要系统安装ROS，然后使用apt安装)
+# sudo apt-get install ros-noetic-rospy ros-noetic-sensor-msgs
+# 或者对于其他ROS版本:
+# ROS Melodic: ros-melodic-rospy ros-melodic-sensor-msgs
+# ROS Noetic: ros-noetic-rospy ros-noetic-sensor-msgs
+
+# Unitree SDK2依赖 (需要本地安装)
+# 项目根目录下的unitree_sdk2_python目录必须存在
+# 可以通过以下方式安装:
+# cd unitree_sdk2_python
+# pip install -e .
+
+# 系统依赖
+# - ROS (Robot Operating System) - 必须安装
+# - CycloneDDS (用于Unitree SDK2通信)

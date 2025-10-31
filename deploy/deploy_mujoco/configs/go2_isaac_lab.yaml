@@ -1,0 +1,39 @@
+# configs/go2_isaac_lab.yaml
+policy_path: "/home/wu/unitree_rl_gym/deploy/pre_train/go2/go2_isaaclab_asy_6.pt"
+xml_path: "/home/wu/unitree_rl_gym/resources/robots/go2/go2/scene.xml"
+
+simulation_duration: 30.0
+simulation_dt: 0.005
+control_decimation: 4
+
+# Go2的PD控制参数
+kps: [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+kds: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]
+
+# Go2的默认关节角度
+tau_limit: 45.0   # 力矩限制（N·m）
+
+default_angles: [  0.1, 0.8, -1.5,
+                  -0.1, 0.8, -1.5,
+                   0.1, 1.0, -1.5,
+                  -0.1, 1.0, -1.5]
+
+
+# 观察空间缩放参数
+ang_vel_scale: 1.0
+dof_pos_scale: 1.0
+dof_vel_scale: 1.0
+action_scale: 0.25  # 与Isaac Lab Go2一致
+
+# 命令缩放 (3维)
+cmd_scale: [1.0, 1.0, 1.0]
+
+# 动作和观察空间维度
+num_actions: 12
+num_obs: 45  # 修正为235维
+
+# 初始命令 (3维: vx, vy, vyaw)
+cmd_init: [0.0, 0.0, 0.0]
+
+frame_stack: 1
+single_obs: 45

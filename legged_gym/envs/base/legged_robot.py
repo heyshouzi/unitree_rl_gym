@@ -212,68 +212,94 @@ class LeggedRobot(BaseTask):
 
     #------------- Callbacks --------------
     def _process_rigid_shape_props(self, props, env_id):
-        """ Callback allowing to store/change/randomize the rigid shape properties of each environment.
-            Called During environment creation.
-            Base behavior: randomizes the friction of each environment
+        """ 回调函数，用于存储/更改/随机化每个环境的刚体形状属性。
+            在环境创建期间调用。
+            基础行为：随机化每个环境的摩擦系数
 
         Args:
-            props (List[gymapi.RigidShapeProperties]): Properties of each shape of the asset
-            env_id (int): Environment id
+            props (List[gymapi.RigidShapeProperties]): 资产中每个形状的属性
+            env_id (int): 环境ID
 
         Returns:
-            [List[gymapi.RigidShapeProperties]]: Modified rigid shape properties
+            [List[gymapi.RigidShapeProperties]]: 修改后的刚体形状属性
         """
+        # 如果启用了摩擦系数随机化
         if self.cfg.domain_rand.randomize_friction:
+            # 只在第一个环境初始化时设置摩擦系数桶
             if env_id==0:
-                # prepare friction randomization
-                friction_range = self.cfg.domain_rand.friction_range
-                num_buckets = 64
-                bucket_ids = torch.randint(0, num_buckets, (self.num_envs, 1))
+                # 准备摩擦系数随机化
+                friction_range = self.cfg.domain_rand.friction_range  # 摩擦系数范围
+                num_buckets = 64  # 摩擦系数桶的数量
+                bucket_ids = torch.randint(0, num_buckets, (self.num_envs, 1))  # 为每个环境分配桶ID
+                # 生成每个桶的摩擦系数值
                 friction_buckets = torch_rand_float(friction_range[0], friction_range[1], (num_buckets,1), device='cpu')
+                # 为每个环境分配对应的摩擦系数
                 self.friction_coeffs = friction_buckets[bucket_ids]
 
+            # 为资产中的每个形状设置摩擦系数
             for s in range(len(props)):
                 props[s].friction = self.friction_coeffs[env_id]
         return props
 
     def _process_dof_props(self, props, env_id):
-        """ Callback allowing to store/change/randomize the DOF properties of each environment.
-            Called During environment creation.
-            Base behavior: stores position, velocity and torques limits defined in the URDF
+        """ 回调函数，用于存储/更改/随机化每个环境的DOF（自由度）属性。
+            在环境创建期间调用。
+            基础行为：存储在URDF中定义的位置、速度和力矩限制
 
         Args:
-            props (numpy.array): Properties of each DOF of the asset
-            env_id (int): Environment id
+            props (numpy.array): 资产中每个DOF的属性
+            env_id (int): 环境ID
 
         Returns:
-            [numpy.array]: Modified DOF properties
+            [numpy.array]: 修改后的DOF属性
         """
+        # 只在第一个环境初始化时设置DOF限制
         if env_id==0:
+            # 初始化DOF位置、速度和力矩限制
             self.dof_pos_limits = torch.zeros(self.num_dof, 2, dtype=torch.float, device=self.device, requires_grad=False)
             self.dof_vel_limits = torch.zeros(self.num_dof, dtype=torch.float, device=self.device, requires_grad=False)
             self.torque_limits = torch.zeros(self.num_dof, dtype=torch.float, device=self.device, requires_grad=False)
+            
+            # 从URDF属性中提取每个DOF的限制
             for i in range(len(props)):
-                self.dof_pos_limits[i, 0] = props["lower"][i].item()
-                self.dof_pos_limits[i, 1] = props["upper"][i].item()
-                self.dof_vel_limits[i] = props["velocity"][i].item()
-                self.torque_limits[i] = props["effort"][i].item()
-                # soft limits
-                m = (self.dof_pos_limits[i, 0] + self.dof_pos_limits[i, 1]) / 2
-                r = self.dof_pos_limits[i, 1] - self.dof_pos_limits[i, 0]
+                self.dof_pos_limits[i, 0] = props["lower"][i].item()  # 下限
+                self.dof_pos_limits[i, 1] = props["upper"][i].item()  # 上限
+                self.dof_vel_limits[i] = props["velocity"][i].item()   # 速度限制
+                self.torque_limits[i] = props["effort"][i].item()      # 力矩限制
+                
+                # 设置软限制：将限制范围缩小一定比例，为安全裕度留出空间
+                m = (self.dof_pos_limits[i, 0] + self.dof_pos_limits[i, 1]) / 2  # 中点
+                r = self.dof_pos_limits[i, 1] - self.dof_pos_limits[i, 0]        # 范围
+                # 根据配置中的软限制比例调整限制范围
                 self.dof_pos_limits[i, 0] = m - 0.5 * r * self.cfg.rewards.soft_dof_pos_limit
                 self.dof_pos_limits[i, 1] = m + 0.5 * r * self.cfg.rewards.soft_dof_pos_limit
         return props
 
     def _process_rigid_body_props(self, props, env_id):
+        """ 回调函数，用于存储/更改/随机化每个环境的刚体属性。
+            在环境创建期间调用。
+            基础行为：随机化基座质量
+
+        Args:
+            props (List[gymapi.RigidBodyProperties]): 资产中每个刚体的属性
+            env_id (int): 环境ID
+
+        Returns:
+            [List[gymapi.RigidBodyProperties]]: 修改后的刚体属性
+        """
+        # 如果启用了基座质量随机化
         # if env_id==0:
         #     sum = 0
         #     for i, p in enumerate(props):
         #         sum += p.mass
         #         print(f"Mass of body {i}: {p.mass} (before randomization)")
         #     print(f"Total mass {sum} (before randomization)")
-        # randomize base mass
+        
+        # 随机化基座质量以增加域随机化
         if self.cfg.domain_rand.randomize_base_mass:
+            # 从配置中获取质量随机化范围
             rng = self.cfg.domain_rand.added_mass_range
+            # 在指定范围内为基座添加随机质量
             props[0].mass += np.random.uniform(rng[0], rng[1])
         return props
     

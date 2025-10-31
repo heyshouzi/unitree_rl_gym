@@ -2,7 +2,7 @@ from .base_config import BaseConfig
 
 class LeggedRobotCfg(BaseConfig):
     class env:
-        num_envs = 4096
+        num_envs = 8192
         num_observations = 48
         num_privileged_obs = None # if not None a priviledge_obs_buf will be returned by step() (critic obs for assymetric training). None is returned otherwise 
         num_actions = 12
@@ -16,7 +16,7 @@ class LeggedRobotCfg(BaseConfig):
         horizontal_scale = 0.1 # [m]
         vertical_scale = 0.005 # [m]
         border_size = 25 # [m]
-        curriculum = True
+        curriculum = False
         static_friction = 1.0
         dynamic_friction = 1.0
         restitution = 0.
@@ -100,21 +100,22 @@ class LeggedRobotCfg(BaseConfig):
 
     class rewards:
         class scales:
-            termination = -0.0
-            tracking_lin_vel = 1.0
-            tracking_ang_vel = 0.5
-            lin_vel_z = -2.0
-            ang_vel_xy = -0.05
-            orientation = -0.
-            torques = -0.00001
-            dof_vel = -0.
-            dof_acc = -2.5e-7
-            base_height = -0. 
-            feet_air_time =  1.0
-            collision = -1.
-            feet_stumble = -0.0 
-            action_rate = -0.01
-            stand_still = -0.
+            termination = -0.0       # 提前终止惩罚，机器人摔倒或超时时触发
+            tracking_lin_vel = 1.0   # 平移速度跟踪奖励，鼓励机器人沿目标速度前进
+            tracking_ang_vel = 0.5   # 角速度跟踪奖励，鼓励机器人按照目标旋转速度运动
+            lin_vel_z = -2.0         # 垂直速度惩罚，防止机器人跳起或下坠
+            ang_vel_xy = -0.05       # Roll/Pitch 角速度惩罚，保持身体水平稳定
+            orientation = -0.        # 身体姿态惩罚，用于保持姿态正确
+            torques = -0.00001       # 力矩惩罚，鼓励节能和减少过大关节力
+            dof_vel = -0.            # 关节速度惩罚，用于平滑动作
+            dof_acc = -2.5e-7        # 关节加速度惩罚，减少抖动和突变动作
+            base_height = -0.        # 基座高度奖励，鼓励保持目标高度
+            feet_air_time = 1.0      # 足端空中时间奖励，鼓励脚抬起形成规律步态
+            collision = -1.           # 碰撞惩罚，防止非足端与地面接触
+            feet_stumble = -0.0       # 摆动期脚意外碰地惩罚
+            action_rate = -0.01       # 动作变化惩罚，鼓励平滑控制
+            stand_still = -0.         # 静止奖励，用于保持站立不动
+
 
         only_positive_rewards = True # if true negative total rewards are clipped at zero (avoids early termination problems)
         tracking_sigma = 0.25 # tracking reward = exp(-error^2/sigma)
@@ -201,7 +202,7 @@ class LeggedRobotCfgPPO(BaseConfig):
     class runner:
         policy_class_name = 'ActorCritic'
         algorithm_class_name = 'PPO'
-        num_steps_per_env = 24 # per iteration
+        num_steps_per_env = 48 # per iteration
         max_iterations = 1500 # number of policy updates
 
         # logging

@@ -1,0 +1,48 @@
+policy_path: "/home/wu/unitree_rl_gym/deploy/pre_train/go2/trot_frame_3.pt"
+xml_path: "/home/wu/unitree_rl_gym/resources/robots/go2/go2/scene.xml"
+
+# ---------------------------
+# Simulation settings
+# ---------------------------
+simulation_duration: 60.0
+simulation_dt: 0.005
+control_decimation: 4   # 控制频率 = 1 / (simulation_dt * control_decimation) = 50 Hz
+
+# ---------------------------
+# Robot control
+# ---------------------------
+kps: [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]
+kds: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+
+tau_limit: 45.0   # 力矩限制（N·m）
+
+default_angles: [  0.1, 0.8, -1.5,
+                  -0.1, 0.8, -1.5,
+                   0.1, 1.0, -1.5,
+                  -0.1, 1.0, -1.5]
+
+# ---------------------------
+# Normalization & scaling
+# ---------------------------
+lin_vel_scale: 2.0     # 最大线速度 ~2 m/s
+ang_vel_scale: 0.25    # 角速度命令缩放
+dof_pos_scale: 1.0     # 关节位置输入不缩放
+dof_vel_scale: 0.05    # 关节速度缩放
+action_scale: 0.25     # 策略输出 [-1,1] → ±0.25 rad (~14°)
+cmd_scale: [2.0, 2.0, 0.25]
+
+clip_observations: 5.0   # 限制观测值范围
+clip_actions: 1.0        # 限制动作范围（归一化前）
+
+# ---------------------------
+# Observation & action space
+# ---------------------------
+num_actions: 12
+num_obs: 47
+single_obs: 47
+frame_stack: 3   # 帧堆叠，策略输入维度 = num_obs * frame_stack
+num_obs: single_obs * frame_stack
+# ---------------------------
+# Command initialization
+# ---------------------------
+cmd_init: [0.0, 0.0, 0.0]

@@ -24,3 +24,18 @@ def torch_rand_sqrt_float(lower, upper, shape, device):
     r = torch.where(r<0., -torch.sqrt(-r), torch.sqrt(r))
     r =  (r + 1.) / 2.
     return (upper - lower) * r + lower
+
+def get_scale_shift(range_values):
+    """Get scale and shift values for normalizing data to [-1, 1] range.
+    
+    Args:
+        range_values: List or tuple of [min, max] values
+        
+    Returns:
+        scale: Scaling factor
+        shift: Shift value
+    """
+    min_val, max_val = range_values
+    scale = 2.0 / (max_val - min_val)
+    shift = (max_val + min_val) / 2.0
+    return scale, shift

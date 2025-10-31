@@ -1,0 +1,50 @@
+# G1机器人部署配置文件
+simulation:
+  duration: 300.0  # 仿真持续时间（秒）
+  dt: 0.002        # 仿真时间步长
+  control_decimation: 10  # 控制频率降采样（每10步执行一次控制）
+
+model:
+  xml_path: "/home/wu/unitree_rl_gym/resources/robots/g1_description/g1_29dof.xml"  # MuJoCo模型文件路径
+  policy_path: "/home/wu/whole_body_tracking/logs/rsl_rl/g1_flat/2025-09-20_18-22-51_balance_stand/2025-09-20_18-22-51_balance_stand.onnx"           # 策略模型文件路径
+  motion_file: "/home/wu/whole_body_tracking/artifacts/balance_stand:v1/motion.npz"                     # 动作数据文件路径 (如果ONNX中没有run_path，则使用此路径)
+  artifacts_base_path: "/home/wu/whole_body_tracking/artifacts"  # 动作数据基础路径
+
+robot:
+  num_actions: 29      # 动作维度
+  num_obs: 160         # 观测维度
+  body_name: "torso_link"  # 参考身体名称
+  joint_names:  # 关节名称列表
+    - "left_hip_pitch_joint"
+    - "left_hip_roll_joint"
+    - "left_hip_yaw_joint"
+    - "left_knee_joint"
+    - "left_ankle_pitch_joint"
+    - "left_ankle_roll_joint"
+    - "right_hip_pitch_joint"
+    - "right_hip_roll_joint"
+    - "right_hip_yaw_joint"
+    - "right_knee_joint"
+    - "right_ankle_pitch_joint"
+    - "right_ankle_roll_joint"
+    - "waist_yaw_joint"
+    - "waist_roll_joint"
+    - "waist_pitch_joint"
+    - "left_shoulder_pitch_joint"
+    - "left_shoulder_roll_joint"
+    - "left_shoulder_yaw_joint"
+    - "left_elbow_joint"
+    - "left_wrist_roll_joint"
+    - "left_wrist_pitch_joint"
+    - "left_wrist_yaw_joint"
+    - "right_shoulder_pitch_joint"
+    - "right_shoulder_roll_joint"
+    - "right_shoulder_yaw_joint"
+    - "right_elbow_joint"
+    - "right_wrist_roll_joint"
+    - "right_wrist_pitch_joint"
+    - "right_wrist_yaw_joint"
+
+logging:
+  level: "INFO"  # 日志级别: DEBUG, INFO, WARNING, ERROR
+  file: "g1_deploy.log"  # 日志文件路径
